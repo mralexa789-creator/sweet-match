@@ -30,6 +30,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          cp -r icons/. android/app/src/main/res/
           sed -i '0,/<activity/s//<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
 
       - name: Build debug APK
@@ -50,5 +51,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Sweet Match APK #${{ github.run_number }}
+          name: Kokiya Sweet Match APK #${{ github.run_number }}
           files: SweetMatch.apk
