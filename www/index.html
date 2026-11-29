@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sweet Match</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#f6e8ff;--panel:#e3c9f7;--ink:#2a1250;--accent:#e0457b;--card:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b0f3a;--panel:#2e1c5e;--ink:#fff;--accent:#ffb62e;--card:#2e1c5e}}
+:root[data-theme="dark"]{--bg:#1b0f3a;--panel:#2e1c5e;--ink:#fff;--accent:#ffb62e;--card:#2e1c5e}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Tamil","Mangal",system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;overflow:hidden}
+#top{display:flex;justify-content:space-between;padding:6px 10px;gap:8px;height:44px;box-sizing:border-box}
+.chip{background:var(--panel);border-radius:20px;padding:0 14px;display:flex;align-items:center;gap:6px;font-size:18px;cursor:pointer}
+.chip small{opacity:.75;font-size:13px}
+#app{flex:1;position:relative;min-height:0}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
+.scr.on{display:flex}
+h1{margin:6px 0;font-size:clamp(38px,12vw,56px);font-weight:800;color:var(--accent);line-height:1.1;text-align:center}
+button{font:inherit;font-weight:800;font-size:20px;background:#ffb62e;color:#1b0f3a;border:0;border-radius:14px;padding:9px 26px;cursor:pointer;margin:4px 0}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--accent)}
+button.big{font-size:26px;padding:12px 40px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#home{justify-content:center;gap:6px}
+#deco{display:flex;gap:6px;margin:10px 0 18px}
+#deco span{width:46px;height:46px;border-radius:32%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);animation:bn 1.4s ease-in-out infinite}
+@keyframes bn{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#deco span{animation:none}}
+#home button{min-width:230px}
+.hd{display:flex;align-items:center;gap:12px;width:100%;padding:0 12px;box-sizing:border-box;font-size:22px;font-weight:800}
+#path{flex:1;overflow-y:auto;width:100%;position:relative;padding:20px 0 40px}
+.nd{position:relative;width:62px;height:62px;border-radius:50%;background:#e0457b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;transform:translateX(-50%);margin-bottom:30px;box-shadow:0 5px 0 rgba(0,0,0,.25);cursor:pointer}
+.nd.cur{background:#ffb62e;color:#1b0f3a;outline:4px solid #fff}
+.nd.lk{background:#59527a}
+.nd i{font-style:normal}
+.nd s{position:absolute;bottom:-21px;left:50%;transform:translateX(-50%);font-size:12px;text-decoration:none;white-space:nowrap}
+#game{justify-content:center;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pill{background:var(--panel);border-radius:12px;padding:1px 10px;text-align:center;line-height:1.1}
+.pill small{display:block;font-size:11px;opacity:.75}
+.pill b{font-size:19px}
+#bar{height:10px;border-radius:8px;background:var(--panel);overflow:hidden}
+#fill{height:100%;width:0;background:var(--accent);transition:width .3s}
+#board{position:relative;overflow:hidden;background:var(--panel);border-radius:14px;touch-action:none}
+.tile{position:absolute;left:0;top:0;padding:3px;box-sizing:border-box;transition:transform .22s ease-in}
+.in{width:100%;height:100%;border-radius:32%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);transition:transform .2s,opacity .2s}
+.pop .in{transform:scale(0);opacity:0}
+.sel .in{outline:3px solid #fff;transform:scale(.9)}
+.fl{position:absolute;text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 #2a1250,0 0 8px #2a1250;pointer-events:none;animation:up .9s forwards;white-space:nowrap}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.fl{animation:none;opacity:0}}
+#bst{display:flex;gap:14px}
+.bt{position:relative;background:var(--panel);border:2px solid var(--accent);border-radius:16px;width:70px;height:56px;font-size:28px;padding:0;color:var(--ink);margin:0}
+.bt.on{background:#ffb62e}
+.bt b{position:absolute;right:-6px;top:-8px;background:var(--accent);color:#1b0f3a;border-radius:10px;font-size:14px;padding:0 6px}
+#modal{position:fixed;inset:0;background:rgba(20,10,45,.8);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#modal.on{display:flex}
+#mb{background:var(--card);color:var(--ink);border-radius:20px;padding:18px 20px;width:min(340px,100%);display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:center;max-height:90%;overflow-y:auto}
+#mb h2{margin:0;font-size:28px;color:var(--accent)}
+#mb p{margin:2px 0;font-size:17px}
+.stars{font-size:38px}
+.it{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:6px 10px;text-align:left;font-size:17px}
+.it span{flex:1}
+.it button{font-size:16px;padding:6px 12px;margin:0}
+</style>
+</head>
+<body>
+<div id="top"><div class="chip" onclick="openShop()">❤️ <b id="lf">5</b> <small id="lt"></small></div><div class="chip" onclick="openShop()">🪙 <b id="gd">100</b> <b>＋</b></div></div>
+<div id="app">
+<section class="scr on" id="home">
+<h1 data-i="ti"></h1>
+<div id="deco"></div>
+<button class="big" id="pl" onclick="openLevel(Math.min(S.un,40))"></button>
+<button class="alt" onclick="toMap()" data-i="mp"></button>
+<button class="alt" onclick="openShop()" data-i="sh"></button>
+<button class="alt" id="gf" onclick="gift()" data-i="gf"></button>
+<button class="alt" onclick="openLang()" data-i="lg"></button>
+</section>
+<section class="scr" id="map"><div class="hd"><button class="alt" style="padding:4px 14px" onclick="show('home')">🏠</button><span data-i="mpt"></span></div><div id="path"></div></section>
+<section class="scr" id="game">
+<div id="hud"><div class="row"><button class="alt" style="padding:2px 10px;margin:0" onclick="exitGame()">🏠</button><div class="pill"><small data-i="lv"></small><b id="lv"></b></div><div class="pill"><small data-i="mv"></small><b id="mv"></b></div><div class="pill"><small data-i="sc"></small><b id="sc"></b></div><div class="pill"><small data-i="tg"></small><b id="tg"></b></div></div><div id="bar"><div id="fill"></div></div></div>
+<div id="board" aria-label="board"></div>
+<div id="bst"><button class="bt" id="bh" onclick="toggleHam()">🔨<b id="hc"></b></button><button class="bt" id="bs" onclick="doShuf()">🔀<b id="sx"></b></button></div>
+</section>
+</div>
+<div id="modal"><div id="mb"></div></div>
+<script>
+const hiS=s=>String(s),hi=n=>String(Math.max(0,Math.floor(n))),$=id=>document.getElementById(id);
+const N=8,T=["🍬","🍭","🍩","🍇","🍏","🍋"],CL=["#ff4d8d","#ff9f1c","#4cc9f0","#8b5cf6","#43aa8b","#f9c74f"],LT=9e5,MAXL=40;
+let S={gold:100,lives:5,lt:Date.now(),un:1,st:{},ham:1,shf:1,gift:"",lang:"en"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("mm5")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("mm5",JSON.stringify(S))}catch(e){}};
+const X='<button class="alt" onclick="closeModal()" data-i="cl"></button>';
+const L={
+en:{ti:"Sweet Match",pl:"Play · Level {0}",mp:"🗺️ Level Map",sh:"🛒 Shop",gf:"🎁 Daily Gift",lg:"🌐 Language",mpt:"Level Map",lv:"Level",mv:"Moves",sc:"Score",tg:"Goal",lt:"Level {0}",goal:"Goal: {0} points",mvs:"Moves: {0}",nos:"No stars yet",go:"Play ▶",lk:"🔒 Locked",lkt:"Complete earlier levels first.",cl:"Close",nl:"Out of lives! Buy lives in the shop or wait for them to refill.",st:"🛒 Shop",gd:"🪙 {0} gold",i1:"1 Life",i5:"Full Lives (5)",ih:"Hammer ×3",is:"Shuffle ×3",ea:"Earn gold by winning levels and claiming the daily gift.",fl:"Already full! ✓",po:"Not enough gold. Win levels to earn more!",bo:"Purchased ✓",gt:"Daily Gift 🎁",gx:"🪙 +50 gold received!",gc:"Come back tomorrow.",hm:"Out of hammers! Buy more:",sm:"Out of shuffles! Buy more:",sf:"Shuffling candies…",cb:"Combo ×{0}!",gr:"⭐ Goal reached!",wn:"Level Complete! 🎉",sg:"Score: {0}",gg:"🪙 +{0} gold earned",nx:"Next Level ▶",mb:"Level Map",ls:"Out of moves! 😢",sa:"Score: {0} / {1}",mm:"➕ 5 moves · 🪙 60",rt:"Try again (costs 1 ❤️)",pt:"Not enough gold",px:"Visit the shop or replay a level.",et:"Leave the level?",ex:"You will lose 1 life ❤️.",kp:"Keep playing",lv2:"Leave"},
+hi:{ti:"मिठाई मैच",pl:"खेलो · लेवल {0}",mp:"🗺️ लेवल मैप",sh:"🛒 दुकान",gf:"🎁 रोज़ का इनाम",lg:"🌐 भाषा",mpt:"लेवल मैप",lv:"लेवल",mv:"चालें",sc:"अंक",tg:"लक्ष्य",lt:"लेवल {0}",goal:"लक्ष्य: {0} अंक",mvs:"चालें: {0}",nos:"अभी कोई सितारा नहीं",go:"खेलो ▶",lk:"🔒 बंद है",lkt:"पिछले लेवल पूरे करो।",cl:"बंद करो",nl:"लाइफ़ खत्म! दुकान से लाइफ़ खरीदो या इंतज़ार करो।",st:"🛒 दुकान",gd:"🪙 {0} गोल्ड",i1:"1 लाइफ़",i5:"फुल लाइफ़ (5)",ih:"हथौड़ा ×3",is:"फेंटो ×3",ea:"गोल्ड कमाओ: लेवल जीतो, रोज़ का इनाम लो।",fl:"पहले से फुल है! ✓",po:"गोल्ड कम है, लेवल जीतकर कमाओ!",bo:"खरीद लिया ✓",gt:"रोज़ का इनाम 🎁",gx:"🪙 +50 गोल्ड मिले!",gc:"कल फिर आना।",hm:"हथौड़ा खत्म! खरीदो:",sm:"फेंटो खत्म! खरीदो:",sf:"मिठाइयाँ फेंटी जा रही हैं…",cb:"कॉम्बो ×{0}!",gr:"⭐ लक्ष्य पूरा!",wn:"लेवल पूरा! 🎉",sg:"अंक: {0}",gg:"🪙 +{0} गोल्ड मिले",nx:"अगला लेवल ▶",mb:"लेवल मैप",ls:"चालें खत्म! 😢",sa:"अंक: {0} / {1}",mm:"➕ 5 चालें · 🪙 60",rt:"फिर कोशिश (1 ❤️ कटेगी)",pt:"गोल्ड कम है",px:"दुकान में जाओ या लेवल दोबारा खेलो।",et:"बाहर जाओगे?",ex:"1 लाइफ़ ❤️ कट जाएगी।",kp:"खेलते रहो",lv2:"बाहर जाओ"},
+bn:{ti:"মিষ্টি ম্যাচ",pl:"খেলো · লেভেল {0}",mp:"🗺️ লেভেল ম্যাপ",sh:"🛒 দোকান",gf:"🎁 প্রতিদিনের উপহার",lg:"🌐 ভাষা",mpt:"লেভেল ম্যাপ",lv:"লেভেল",mv:"চাল",sc:"স্কোর",tg:"লক্ষ্য",lt:"লেভেল {0}",goal:"লক্ষ্য: {0} পয়েন্ট",mvs:"চাল: {0}",nos:"এখনও কোনো তারা নেই",go:"খেলো ▶",lk:"🔒 বন্ধ",lkt:"আগের লেভেলগুলো আগে শেষ করো।",cl:"বন্ধ করো",nl:"জীবন শেষ! দোকান থেকে জীবন কেনো অথবা অপেক্ষা করো।",st:"🛒 দোকান",gd:"🪙 {0} সোনা",i1:"1টি জীবন",i5:"পূর্ণ জীবন (5)",ih:"হাতুড়ি ×3",is:"মেশানো ×3",ea:"লেভেল জিতে ও প্রতিদিনের উপহার নিয়ে সোনা অর্জন করো।",fl:"আগে থেকেই পূর্ণ! ✓",po:"সোনা কম। লেভেল জিতে আরও অর্জন করো!",bo:"কেনা হয়েছে ✓",gt:"প্রতিদিনের উপহার 🎁",gx:"🪙 +50 সোনা পেলে!",gc:"কাল আবার এসো।",hm:"হাতুড়ি শেষ! আরও কেনো:",sm:"মেশানো শেষ! আরও কেনো:",sf:"মিষ্টিগুলো মেশানো হচ্ছে…",cb:"কম্বো ×{0}!",gr:"⭐ লক্ষ্য পূরণ!",wn:"লেভেল শেষ! 🎉",sg:"স্কোর: {0}",gg:"🪙 +{0} সোনা পেলে",nx:"পরের লেভেল ▶",mb:"লেভেল ম্যাপ",ls:"চাল শেষ! 😢",sa:"স্কোর: {0} / {1}",mm:"➕ 5 চাল · 🪙 60",rt:"আবার চেষ্টা (1 ❤️ খরচ)",pt:"সোনা কম",px:"দোকানে যাও বা লেভেলটা আবার খেলো।",et:"লেভেল ছেড়ে যাবে?",ex:"1টি জীবন ❤️ কমে যাবে।",kp:"খেলতে থাকো",lv2:"বেরিয়ে যাও"},
+ta:{ti:"இனிப்பு மேட்ச்",pl:"விளையாடு · நிலை {0}",mp:"🗺️ நிலை வரைபடம்",sh:"🛒 கடை",gf:"🎁 தினசரி பரிசு",lg:"🌐 மொழி",mpt:"நிலை வரைபடம்",lv:"நிலை",mv:"நகர்வுகள்",sc:"மதிப்பெண்",tg:"இலக்கு",lt:"நிலை {0}",goal:"இலக்கு: {0} புள்ளிகள்",mvs:"நகர்வுகள்: {0}",nos:"இன்னும் நட்சத்திரம் இல்லை",go:"விளையாடு ▶",lk:"🔒 பூட்டப்பட்டது",lkt:"முந்தைய நிலைகளை முதலில் முடிக்கவும்.",cl:"மூடு",nl:"உயிர்கள் தீர்ந்துவிட்டன! கடையில் வாங்கவும் அல்லது காத்திருக்கவும்.",st:"🛒 கடை",gd:"🪙 {0} தங்கம்",i1:"1 உயிர்",i5:"முழு உயிர்கள் (5)",ih:"சுத்தியல் ×3",is:"கலக்கு ×3",ea:"நிலைகளை வென்று, தினசரி பரிசைப் பெற்று தங்கம் சம்பாதிக்கவும்.",fl:"ஏற்கனவே நிரம்பியுள்ளது! ✓",po:"தங்கம் போதாது. நிலைகளை வென்று சம்பாதிக்கவும்!",bo:"வாங்கப்பட்டது ✓",gt:"தினசரி பரிசு 🎁",gx:"🪙 +50 தங்கம் கிடைத்தது!",gc:"நாளை மீண்டும் வாருங்கள்.",hm:"சுத்தியல் தீர்ந்தது! மேலும் வாங்கவும்:",sm:"கலக்கு தீர்ந்தது! மேலும் வாங்கவும்:",sf:"இனிப்புகள் கலக்கப்படுகின்றன…",cb:"காம்போ ×{0}!",gr:"⭐ இலக்கு எட்டப்பட்டது!",wn:"நிலை முடிந்தது! 🎉",sg:"மதிப்பெண்: {0}",gg:"🪙 +{0} தங்கம் கிடைத்தது",nx:"அடுத்த நிலை ▶",mb:"நிலை வரைபடம்",ls:"நகர்வுகள் தீர்ந்தன! 😢",sa:"மதிப்பெண்: {0} / {1}",mm:"➕ 5 நகர்வுகள் · 🪙 60",rt:"மீண்டும் முயற்சி (1 ❤️ செலவு)",pt:"தங்கம் போதாது",px:"கடைக்குச் செல்லவும் அல்லது நிலையை மீண்டும் விளையாடவும்.",et:"நிலையை விட்டு வெளியேறவா?",ex:"1 உயிர் ❤️ குறையும்.",kp:"தொடர்ந்து விளையாடு",lv2:"வெளியேறு"},
+es:{ti:"Dulce Match",pl:"Jugar · Nivel {0}",mp:"🗺️ Mapa de niveles",sh:"🛒 Tienda",gf:"🎁 Regalo diario",lg:"🌐 Idioma",mpt:"Mapa de niveles",lv:"Nivel",mv:"Movs.",sc:"Puntos",tg:"Meta",lt:"Nivel {0}",goal:"Meta: {0} puntos",mvs:"Movimientos: {0}",nos:"Aún sin estrellas",go:"Jugar ▶",lk:"🔒 Bloqueado",lkt:"Completa antes los niveles anteriores.",cl:"Cerrar",nl:"¡Sin vidas! Compra vidas en la tienda o espera.",st:"🛒 Tienda",gd:"🪙 {0} de oro",i1:"1 vida",i5:"Vidas llenas (5)",ih:"Martillo ×3",is:"Mezclar ×3",ea:"Gana oro superando niveles y reclamando el regalo diario.",fl:"¡Ya está lleno! ✓",po:"No tienes suficiente oro. ¡Gana niveles para conseguir más!",bo:"Comprado ✓",gt:"Regalo diario 🎁",gx:"🪙 ¡+50 de oro recibido!",gc:"Vuelve mañana.",hm:"¡Sin martillos! Compra más:",sm:"¡Sin mezclas! Compra más:",sf:"Mezclando dulces…",cb:"¡Combo ×{0}!",gr:"⭐ ¡Meta lograda!",wn:"¡Nivel completado! 🎉",sg:"Puntos: {0}",gg:"🪙 +{0} de oro ganado",nx:"Siguiente nivel ▶",mb:"Mapa de niveles",ls:"¡Sin movimientos! 😢",sa:"Puntos: {0} / {1}",mm:"➕ 5 movimientos · 🪙 60",rt:"Reintentar (cuesta 1 ❤️)",pt:"Oro insuficiente",px:"Ve a la tienda o repite un nivel.",et:"¿Salir del nivel?",ex:"Perderás 1 vida ❤️.",kp:"Seguir jugando",lv2:"Salir"}};
+const LN={en:"English",hi:"हिन्दी",bn:"বাংলা",ta:"தமிழ்",es:"Español"};
+const t=(k,...a)=>(((L[S.lang]||L.en)[k])??L.en[k]).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+function applyLang(){document.documentElement.lang=S.lang;document.title=t("ti");document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));tick()}
+function setLang(c){S.lang=c;save();applyLang();closeModal()}
+function openLang(){mod("<h2>🌐</h2>"+Object.keys(LN).map(c=>`<button class="${c===S.lang?"":"alt"}" onclick="setLang('${c}')">${LN[c]}</button>`).join("")+X)}
+
+function tick(){const n=Date.now();if(S.lives>=5){S.lives=5;S.lt=n}else{const k=Math.floor((n-S.lt)/LT);if(k>0){S.lives=Math.min(5,S.lives+k);S.lt+=k*LT;if(S.lives>=5)S.lt=n}}
+const l=Math.max(0,LT-(n-S.lt)),sec=Math.floor(l/1e3);
+$("lf").textContent=hi(S.lives);$("lt").textContent=S.lives<5?hiS(Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")):"";$("gd").textContent=hi(S.gold);
+$("pl").textContent=t("pl",Math.min(S.un,MAXL));$("gf").style.display=S.gift===new Date().toDateString()?"none":"";}
+setInterval(tick,1000);
+function loseLife(){if(S.lives>=5)S.lt=Date.now();S.lives=Math.max(0,S.lives-1);save();tick()}
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));tick()}
+const mod=h=>{$("mb").innerHTML=h;$("modal").classList.add("on");$("mb").querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i))},closeModal=()=>$("modal").classList.remove("on");
+$("deco").innerHTML=T.map((t,i)=>`<span style="background:${CL[i]};animation-delay:${i*.15}s">${t}</span>`).join("");
+function gift(){if(S.gift===new Date().toDateString())return;S.gift=new Date().toDateString();S.gold+=50;save();tick();mod(`<h2>${t("gt")}</h2><p>${t("gx")}</p><p>${t("gc")}</p>`+X)}
+function toMap(){closeModal();show("map");const p=$("path");p.innerHTML="";let cur=null;
+for(let i=MAXL;i>=1;i--){const un=i<=S.un,s=S.st[i]||0,d=document.createElement("div");d.className="nd"+(i===S.un?" cur":"")+(un?"":" lk");d.style.marginLeft=(50+28*Math.sin(i*.9))+"%";d.innerHTML=`<i>${un?hi(i):"🔒"}</i><s>${"⭐".repeat(s)}</s>`;d.onclick=()=>openLevel(i);p.appendChild(d);if(i===Math.min(S.un,MAXL))cur=d}
+if(cur)cur.scrollIntoView({block:"center"})}
+const cfg=L=>({t:300+L*150,m:22+Math.min(8,L>>2)});
+function openLevel(L){if(L>S.un)return mod(`<h2>${t("lk")}</h2><p>${t("lkt")}</p>`+X);const c=cfg(L);
+mod(`<h2>${t("lt",L)}</h2><p>${t("goal",c.t)}</p><p>${t("mvs",c.m)}</p><p>${"⭐".repeat(S.st[L]||0)||t("nos")}</p><button onclick="play(${L})">${t("go")}</button>`+X)}
+function play(L){if(L>MAXL){toMap();return}if(S.lives<=0){openShop(t("nl"));return}closeModal();startGame(L)}
+const SH=[["❤️","i1",40,()=>S.lives<5,()=>{S.lives++;if(S.lives>=5)S.lt=Date.now()}],["❤️","i5",150,()=>S.lives<5,()=>{S.lives=5;S.lt=Date.now()}],["🔨","ih",90,()=>1,()=>S.ham+=3],["🔀","is",60,()=>1,()=>S.shf+=3]];
+function openShop(note){mod(`<h2>${t("st")}</h2><p>${note||t("gd",S.gold)}</p>`+SH.map((s,i)=>`<div class="it">${s[0]}<span>${t(s[1])}</span><button onclick="buy(${i})">🪙 ${hi(s[2])}</button></div>`).join("")+`<p style='font-size:14px;opacity:.8'>${t("ea")}</p>`+X)}
+function buy(i){const s=SH[i];if(!s[3]())return openShop(t("fl"));if(S.gold<s[2])return openShop(t("po"));S.gold-=s[2];s[4]();save();tick();hud2();openShop(t("bo"))}
+/* ---- game ---- */
+const bd=$("board"),sl=ms=>new Promise(r=>setTimeout(r,ms)),rnd=()=>Math.random()*T.length|0;
+let cs=44,g=[],score=0,moves=20,curL=1,target=650,busy=true,sel=null,reached=false,ham=false,dn=null;
+function fit(){cs=Math.floor(Math.min(innerWidth-16,460,innerHeight-230)/N);bd.style.width=bd.style.height=cs*N+"px";$("hud").style.width=cs*N+"px";bd.style.fontSize=cs*.58+"px";g.forEach(r=>r.forEach(t=>{if(t){t.el.style.width=t.el.style.height=cs+"px";pos(t)}}))}
+function pos(t){t.el.style.transform=`translate(${t.c*cs}px,${t.r*cs}px)`}
+function setType(t,ty){t.type=ty;t.el.firstChild.textContent=T[ty];t.el.firstChild.style.background=CL[ty]}
+function mk(ty,r,c){const el=document.createElement("div");el.className="tile";el.style.width=el.style.height=cs+"px";el.innerHTML='<div class="in"></div>';const t={type:0,r,c,el};setType(t,ty);pos(t);bd.appendChild(el);return t}
+function runs(tp){const s=[];for(let r=0;r<N;r++){let c=0;while(c<N){let e=c;while(e+1<N&&tp[r][e+1]===tp[r][c])e++;if(e-c>=2)for(let k=c;k<=e;k++)s.push([r,k]);c=e+1}}
+for(let c=0;c<N;c++){let r=0;while(r<N){let e=r;while(e+1<N&&tp[e+1][c]===tp[r][c])e++;if(e-r>=2)for(let k=r;k<=e;k++)s.push([k,c]);r=e+1}}return s}
+const types=()=>g.map(r=>r.map(t=>t.type));
+function find(){const s=new Set();runs(types()).forEach(([r,c])=>s.add(g[r][c]));return s}
+function hasMoveT(tp){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;[tp[r][c],tp[r2][c2]]=[tp[r2][c2],tp[r][c]];const ok=runs(tp).length>0;[tp[r][c],tp[r2][c2]]=[tp[r2][c2],tp[r][c]];if(ok)return true}return false}
+const hasMove=()=>hasMoveT(types());
+function fill(){bd.innerHTML="";g=[];for(let r=0;r<N;r++){g.push([]);for(let c=0;c<N;c++){let ty;do{ty=rnd()}while((c>1&&g[r][c-1].type===ty&&g[r][c-2].type===ty)||(r>1&&g[r-1][c].type===ty&&g[r-2][c].type===ty));g[r].push(mk(ty,r,c))}}if(!hasMove())fill()}
+function hud2(){$("hc").textContent=hi(S.ham);$("sx").textContent=hi(S.shf);$("bh").classList.toggle("on",ham)}
+function hud(){$("lv").textContent=hi(curL);$("mv").textContent=hi(moves);$("sc").textContent=hi(score);$("tg").textContent=hi(target);$("fill").style.width=Math.min(100,score/target*100)+"%";hud2()}
+function startGame(L){curL=L;const c=cfg(L);target=c.t;moves=c.m;score=0;reached=false;ham=false;sel=null;dn=null;show("game");fit();fill();hud();busy=false}
+function swapT(a,b){const[ar,ac,br,bc]=[a.r,a.c,b.r,b.c];g[ar][ac]=b;g[br][bc]=a;a.r=br;a.c=bc;b.r=ar;b.c=ac;pos(a);pos(b)}
+function float(txt,r,c){const d=document.createElement("div");d.className="fl";d.textContent=txt;d.style.top=r*cs+"px";d.style.fontSize=cs*.55+"px";d.style.width=cs*7+"px";d.style.left=((c==null?N/2:c)-3.5)*cs+"px";bd.appendChild(d);setTimeout(()=>d.remove(),900)}
+function fall(){for(let c=0;c<N;c++){let w=N-1;for(let r=N-1;r>=0;r--){const t=g[r][c];if(t){if(r!==w){g[w][c]=t;g[r][c]=null;t.r=w;pos(t)}w--}}
+for(let r=w;r>=0;r--){const t=mk(rnd(),r-(w+1)-1,c);g[r][c]=t;t.r=r;requestAnimationFrame(()=>requestAnimationFrame(()=>pos(t)))}}}
+async function cascade(m){let combo=0;while(m.size){combo++;const pts=m.size*10*combo+(m.size>3?(m.size-3)*15:0);score+=pts;
+let mr=0,mc=0;m.forEach(x=>{mr+=x.r;mc+=x.c});float("+"+hi(pts),Math.max(0,mr/m.size-.3),mc/m.size);
+if(combo>1)float(t("cb",combo),N/2-1.5);
+if(!reached&&score>=target){reached=true;float(t("gr"),N/2-.3)}
+m.forEach(x=>x.el.classList.add("pop"));hud();await sl(230);
+m.forEach(x=>{if(g[x.r][x.c]===x)g[x.r][x.c]=null;x.el.remove()});
+fall();await sl(330);
+m=find()}
+return combo}
+
+/* ---- input ---- */
+function clearSel(){if(sel){sel.el.classList.remove("sel");sel=null}}
+function cellAt(e){const b=bd.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/cs),r=Math.floor((e.clientY-b.top)/cs);return r>=0&&r<N&&c>=0&&c<N?g[r][c]:null}
+bd.addEventListener("pointerdown",e=>{if(busy)return;const x=cellAt(e);if(!x)return;if(ham){useHam(x);return}dn={t:x,x:e.clientX,y:e.clientY}});
+bd.addEventListener("pointermove",e=>{if(!dn||busy)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.max(Math.abs(dx),Math.abs(dy))<cs*.4)return;
+const a=dn.t;dn=null;let r=a.r,c=a.c;if(Math.abs(dx)>Math.abs(dy))c+=dx>0?1:-1;else r+=dy>0?1:-1;
+if(r<0||r>=N||c<0||c>=N)return;const b=g[r][c];if(b)tryMove(a,b)});
+bd.addEventListener("pointerup",()=>{if(!dn)return;const x=dn.t;dn=null;if(busy)return;
+if(!sel){sel=x;x.el.classList.add("sel");return}
+if(sel===x){clearSel();return}
+if(Math.abs(sel.r-x.r)+Math.abs(sel.c-x.c)===1){tryMove(sel,x)}else{clearSel();sel=x;x.el.classList.add("sel")}});
+bd.addEventListener("pointercancel",()=>{dn=null});
+
+/* ---- turn flow ---- */
+async function tryMove(a,b){busy=true;clearSel();swapT(a,b);await sl(240);const m=find();
+if(!m.size){swapT(a,b);await sl(240);busy=false;return}
+moves--;hud();await cascade(m);await afterTurn()}
+async function afterTurn(){
+if(score>=target){win();return}
+if(moves<=0){lose();return}
+if(!hasMove()){float(t("sf"),N/2-1);await sl(500);await reshuffle()}
+busy=false}
+async function reshuffle(){
+const ts=g.flat().map(x=>x.type);let ok=false,n=0;
+while(!ok&&n<300){n++;for(let i=ts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ts[i],ts[j]]=[ts[j],ts[i]]}
+const tp=[];for(let r=0;r<N;r++)tp.push(ts.slice(r*N,r*N+N));ok=runs(tp).length===0&&hasMoveT(tp)}
+if(!ok){fill();return}
+const all=g.flat();all.forEach(x=>x.el.classList.add("pop"));await sl(220);
+all.forEach((x,i)=>setType(x,ts[i]));all.forEach(x=>x.el.classList.remove("pop"));await sl(220)}
+
+/* ---- boosters ---- */
+function toggleHam(){if(busy)return;if(S.ham<=0){openShop(t("hm"));return}clearSel();ham=!ham;hud2()}
+async function useHam(x){busy=true;S.ham--;save();ham=false;hud2();
+score+=20;x.el.classList.add("pop");hud();await sl(230);
+if(g[x.r][x.c]===x)g[x.r][x.c]=null;x.el.remove();fall();await sl(330);
+const m=find();if(m.size)await cascade(m);await afterTurn()}
+async function doShuf(){if(busy)return;if(S.shf<=0){openShop(t("sm"));return}
+busy=true;clearSel();ham=false;S.shf--;save();hud2();float(t("sf"),N/2-1);await sl(400);await reshuffle();
+const m=find();if(m.size)await cascade(m);
+if(score>=target){win();return}busy=false}
+
+/* ---- end of level ---- */
+async function win(){busy=true;await sl(700);const m0=cfg(curL).m,st=moves>=m0*.4?3:moves>=m0*.2?2:1,gold=30+st*10;
+S.gold+=gold;S.st[curL]=Math.max(S.st[curL]||0,st);if(curL>=S.un)S.un=Math.min(MAXL+1,curL+1);save();tick();
+mod(`<h2>${t("wn")}</h2><div class="stars">${"⭐".repeat(st)}</div><p>${t("sg",score)}</p><p>${t("gg",gold)}</p><button onclick="play(${curL+1})">${t("nx")}</button><button class="alt" onclick="toMap()">${t("mb")}</button>`)}
+function lose(note){busy=true;
+mod(`<h2>${t("ls")}</h2><p>${t("sa",score,target)}</p>${note?`<p>${note}</p>`:""}<button onclick="buyMoves()">${t("mm")}</button><button class="alt" onclick="retry()">${t("rt")}</button><button class="alt" onclick="giveUp()">${t("mb")}</button>`)}
+function buyMoves(){if(S.gold<60){lose(t("pt")+" — "+t("px"));return}
+S.gold-=60;save();tick();moves+=5;closeModal();hud();busy=false}
+function retry(){closeModal();loseLife();if(S.lives<=0){show("home");openShop(t("nl"));return}startGame(curL)}
+function giveUp(){loseLife();toMap()}
+function exitGame(){if(busy)return;mod(`<h2>${t("et")}</h2><p>${t("ex")}</p><button onclick="leave()">${t("lv2")}</button><button class="alt" onclick="closeModal()">${t("kp")}</button>`)}
+function leave(){closeModal();loseLife();ham=false;clearSel();show("home")}
+
+addEventListener("resize",fit);
+applyLang();hud2();save();
+</script>
+</body>
+</html>
